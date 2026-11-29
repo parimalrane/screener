@@ -1,0 +1,39 @@
+=== 2026-11-16 SCAN ===
+Watchlist: 266 | Signals: 8TMG / 5TMJ / 2J+G
+Bias: 4 bullish-only | 7 bearish-only | 0 mixed
+
+--- LEGEND FOR AI ---
+SIG Types      : TMG = Short Covering | TMJ = Short Build-Up | J+G = Combo
+CONF           : TRUE if underlying stock confirmed the directional flow
+PRICE Δ        : Intraday price change of the options premium
+(+X, ΣY)       : Breadth: +X identical block trades found | Macro Net: Aggregated total OI volume of Y across all strikes
+Context Flags  : [IVR+] = High IV Rank (Sell premium) | [OVRP] = IV > RV (Expensive) | [ER] = Imminent Earnings
+                 [IVR-] = Low IV Rank (Buy premium)   | [UNDP] = IV < RV (Underpriced) | [UVOL] = Unusually High Volume
+---------------------
+
+--- BULLISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+NU      | TMG | Call  |  OTM 10.4% |    14.00 | 2027-01-15 |  60 | FALS |    $54,012 |     -1,286 |    +0.12
+PDD     | TMG | Call  |   OTM 8.8% |    85.00 | 2026-11-20 |   4 | FALS |   $198,664 |     -2,614 |    +0.02
+NKE     | TMJ | Put   |   ATM 0.7% |    38.00 | 2026-11-20 |   4 | TRUE |   $369,019 |      3,101 |    -0.28
+SPCX    | TMJ | Put   |   ITM 1.9% |   140.00 | 2026-11-20 |   4 | FALS | $3,913,650 |      6,690 |    -0.28
+
+--- BEARISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+AAPL    | J+G | Combo |        MIX |    Multi | Multi      |   4 | TRUE |   $350,757 |            |         
+AAPL    | TMG | Put   |   ATM 0.8% |   350.00 | 2026-11-20 |   4 | TRUE |   $350,757 |     -1,181 |    +0.23
+AAPL    | TMJ | Call  |   OTM 3.5% |   365.00 | 2026-11-20 |   4 | TRUE |   $587,144 |     12,764 |    -0.71  (+1, Σ15,479)
+NVDA    | J+G | Combo |        MIX |    Multi | Multi      |  60 | TRUE |   $228,201 |            |         
+NVDA    | TMG | Put   |  OTM 36.0% |   100.00 | 2027-01-15 |  60 | TRUE |   $228,201 |     -2,494 |    +0.19
+NVDA    | TMJ | Call  |   OTM 2.5% |   160.00 | 2026-11-20 |   4 | TRUE | $2,187,869 |      3,756 |    -5.73  (+2, Σ6,450)
+AGNC    | TMG | Put   |   OTM 1.4% |     8.00 | 2027-01-15 |  60 | TRUE |    $75,768 |     -1,848 |    +0.06
+AVGO    | TMG | Put   |   ITM 2.0% |   340.00 | 2026-11-20 |   4 | TRUE | $3,717,350 |     -2,660 |   +10.05
+INTC    | TMG | Put   |   ATM 1.0% |    56.00 | 2026-11-20 |   4 | TRUE | $1,396,934 |     -5,404 |    +1.77
+TSLA    | TMG | Put   |  OTM 21.0% |   300.00 | 2027-01-15 |  60 | TRUE |   $568,620 |     -1,053 |    +1.98
+BABA    | TMJ | Call  |   OTM 4.8% |    95.00 | 2026-11-20 |   4 | TRUE |   $491,655 |      2,694 |    -1.62
+
+--- TRADINGVIEW WATCHLIST ---
+###BU_Options,NU,PDD,NKE,SPCX,
+###BE_Options,AAPL,NVDA,AGNC,AVGO,INTC,TSLA,BABA,
+###SIDEWAYS_Options,
+
