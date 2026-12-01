@@ -12,6 +12,8 @@ def to_num(v):
     if v is None:
         return float('nan')
     s = str(v).replace(',', '').replace('%', '').replace('$', '').replace('+', '').strip()
+    if s.lower() == 'unch':
+        return 0.0
     try:
         return float(s)
     except ValueError:

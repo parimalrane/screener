@@ -122,14 +122,23 @@ def process_signal(rows, watchlist, prior_prices, voloi_map, context_flags, mone
         
         mid_today = get_mid_price(r)
         if mid_today != mid_today:
-            continue
+            latest_price = data_loader.to_num(r.get('Latest'))
+            if latest_price == latest_price:
+                mid_today = latest_price
+            else:
+                continue
             
-        if prior_prices is None or key not in prior_prices:
+        # Check if direct Change is available from Barchart CSV export
+        raw_change = data_loader.to_num(r.get('Change') or r.get('Net Change') or r.get('Price Change'))
+        if raw_change == raw_change:
+            price_diff = raw_change
+        elif prior_prices is not None and key in prior_prices:
+            mid_prior = prior_prices[key]
+            price_diff = mid_today - mid_prior
+        else:
             stats_no_prior += 1
             continue
             
-        mid_prior = prior_prices[key]
-        price_diff = mid_today - mid_prior
         price_up = price_diff > 0
         price_down = price_diff < 0
         

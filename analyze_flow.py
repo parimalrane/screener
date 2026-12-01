@@ -72,14 +72,15 @@ def main():
     if args.uvol:
         for f in args.uvol: context_flags['uvol'].update(r.get('Symbol') for r in data_loader.read_csv(f) if r.get('Symbol'))
 
+    has_direct_change = any(('Change' in r or 'Net Change' in r or 'Price Change' in r) for r in (decoi_rows[:5] + incoi_rows[:5]))
     stats = {
         'a_out': [], 'b_out': [], 'c_out': [],
-        'missing_snapshot': prior_prices is None,
+        'missing_snapshot': (prior_prices is None and not has_direct_change),
         'a_excluded_moneyness': 0, 'a_no_prior': 0,
         'b_excluded_moneyness': 0, 'b_no_prior': 0,
     }
 
-    if prior_prices is not None:
+    if prior_prices is not None or has_direct_change:
         groups_a, stats_a = signal_engine.process_signal(decoi_rows, watchlist, prior_prices, voloi_map, context_flags, args.moneyness_max, args.oi_chg_min, 'A', current_date=date_obj, exclude_same_day=args.exclude_same_day)
         groups_b, stats_b = signal_engine.process_signal(incoi_rows, watchlist, prior_prices, voloi_map, context_flags, args.moneyness_max, args.oi_chg_min, 'B', current_date=date_obj, exclude_same_day=args.exclude_same_day)
         
