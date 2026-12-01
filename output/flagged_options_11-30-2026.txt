@@ -1,0 +1,61 @@
+=== 2026-11-30 SCAN ===
+Watchlist: 279 | Signals: 5TMG / 26TMJ / 1J+G
+Bias: 8 bullish-only | 18 bearish-only | 2 mixed
+
+--- LEGEND FOR AI ---
+SIG Types      : TMG = Short Covering | TMJ = Short Build-Up | J+G = Combo
+CONF           : TRUE if underlying stock confirmed the directional flow
+PRICE Δ        : Intraday price change of the options premium
+(+X, ΣY)       : Breadth: +X identical block trades found | Macro Net: Aggregated total OI volume of Y across all strikes
+Context Flags  : [IVR+] = High IV Rank (Sell premium) | [OVRP] = IV > RV (Expensive) | [ER] = Imminent Earnings
+                 [IVR-] = Low IV Rank (Buy premium)   | [UNDP] = IV < RV (Underpriced) | [UVOL] = Unusually High Volume
+---------------------
+
+--- BULLISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+AMZN    | J+G | Combo |        MIX |    Multi | Multi      |  46 | TRUE | $12,303,125 |            |         
+AMZN    | TMG | Call  |   ITM 1.4% |   255.00 | 2027-01-15 |  46 | TRUE | $12,303,125 |     -7,874 |    +1.60  (+1, Σ-16,919)
+AMZN    | TMJ | Put   |   OTM 3.4% |   250.00 | 2026-12-02 |   2 | TRUE |    $99,981 |      1,058 |    -2.03  (+1, Σ2,111)
+ANT     | TMG | Call  |  ITM 13.6% |    92.00 | 2026-12-04 |   4 | TRUE | $3,823,469 |     -2,601 |    +9.70
+CORZ    | TMG | Call  |   ITM 2.5% |    12.00 | 2027-01-15 |  46 | TRUE |   $300,958 |     -1,813 |    +0.45
+TSM     | TMG | Call  |  OTM 15.0% |   420.00 | 2027-01-15 |  46 | TRUE | $1,525,225 |     -2,470 |    +0.50
+HIMS    | TMJ | Put   |   ITM 3.8% |    16.00 | 2026-12-04 |   4 | TRUE |    $89,562 |      1,012 |    -0.46
+HOOD    | TMJ | Put   |   OTM 1.9% |    68.00 | 2026-12-04 |   4 | TRUE |   $209,587 |      1,208 |    -1.10
+PFE     | TMJ | Put   |   ATM 0.3% |    28.50 | 2026-12-04 |   4 | TRUE |    $34,496 |      1,232 |    -0.02
+PINS    | TMJ | Put   |   ATM 0.3% |    20.00 | 2026-12-04 |   4 | FALS |   $229,456 |      5,043 |    -0.08
+
+--- BEARISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+PBR     | TMG | Put   |   ITM 7.3% |    18.00 | 2026-12-18 |  18 | TRUE | $1,032,172 |     -6,001 |    +0.00
+AMD     | TMJ | Call  |   OTM 1.7% |   435.00 | 2026-12-04 |   4 | FALS | $4,257,989 |      3,366 |    -3.40
+ARM     | TMJ | Call  |   OTM 2.1% |   175.00 | 2026-12-04 |   4 | NEUT |   $996,600 |      1,812 |    -2.00
+BMNR    | TMJ | Call  |   OTM 4.0% |    14.00 | 2026-12-04 |   4 | TRUE |    $71,336 |      1,928 |    -0.31
+COIN    | TMJ | Call  |   OTM 3.0% |   107.00 | 2026-12-04 |   4 | TRUE |   $953,111 |      3,624 |    -2.12
+CRCL    | TMJ | Call  |   OTM 3.4% |    50.00 | 2026-12-04 |   4 | TRUE |   $343,744 |      2,624 |    -0.83
+INSM    | TMJ | Call  |   OTM 2.6% |   175.00 | 2027-01-15 |  46 | NEUT |    $49,027 |      2,179 |    -0.10
+INTC    | TMJ | Call  |   OTM 1.4% |    60.00 | 2026-12-04 |   4 | FALS |   $768,323 |      4,403 |    -0.09
+MSFT    | TMJ | Call  |   OTM 3.7% |   505.00 | 2026-12-04 |   4 | TRUE |   $185,680 |      1,055 |    -2.82
+MSTR    | TMJ | Call  |   OTM 4.3% |    83.00 | 2026-12-04 |   4 | TRUE | $2,467,203 |      9,381 |    -1.54  (+1, Σ11,103)
+NOW     | TMJ | Call  |   OTM 4.8% |    95.00 | 2026-12-04 |   4 | TRUE |   $161,297 |      1,597 |    -1.09
+ONDS    | TMJ | Call  |   ITM 2.0% |     4.00 | 2026-12-04 |   4 | TRUE |    $28,079 |      1,306 |    -0.04
+PLTR    | TMJ | Call  |   ATM 1.0% |   170.00 | 2026-12-04 |   4 | TRUE | $2,672,919 |      7,034 |    -3.03  (+2, Σ20,635)
+PYPL    | TMJ | Call  |   OTM 1.4% |    60.00 | 2026-12-04 |   4 | NEUT |   $400,857 |      9,777 |    -0.16  (+1, Σ10,961)
+SMCI    | TMJ | Call  |   OTM 3.0% |    24.50 | 2026-12-04 |   4 | NEUT | $1,032,387 |     16,006 |    -0.18
+SOFI    | TMJ | Call  |   ATM 0.1% |    13.50 | 2026-12-11 |  11 | FALS |    $58,968 |      1,134 |    -0.03  (+2, Σ5,039)
+TTD     | TMJ | Call  |   OTM 2.7% |    15.00 | 2026-12-04 |   4 | FALS |   $169,556 |      7,372 |    -0.00
+UBER    | TMJ | Call  |   OTM 1.8% |    67.00 | 2026-12-04 |   4 | TRUE |   $168,349 |      2,590 |    -0.58  (+1, Σ4,076)
+
+--- SIDEWAYS ---
+STOCK   | DIR     | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+AAPL    | bearish | TMJ | Call  |   OTM 3.1% |   365.00 | 2026-12-04 |   4 | TRUE |   $373,616 |      9,832 |    -1.31  (+5, Σ27,914)
+AAPL    | BULLISH | TMJ | Put   |   OTM 4.0% |   340.00 | 2026-12-02 |   2 | FALS |   $164,208 |      4,976 |    -0.01
+        |         |     |       |          |            |     |       |      |            | net_signal: | -22,938
+NVDA    | bearish | TMJ | Call  |   ITM 1.7% |   150.00 | 2026-12-04 |   4 | FALS | $8,483,405 |     12,757 |    -0.55  (+9, Σ59,323)
+NVDA    | BULLISH | TMJ | Put   |   OTM 3.0% |   148.00 | 2026-12-04 |   4 | TRUE |   $847,500 |      2,260 |    -2.15  (+1, Σ3,442)
+        |         |     |       |          |            |     |       |      |            | net_signal: | -55,881
+
+--- TRADINGVIEW WATCHLIST ---
+###BU_Options,AMZN,ANT,CORZ,TSM,HIMS,HOOD,PFE,PINS,
+###BE_Options,PBR,AMD,ARM,BMNR,COIN,CRCL,INSM,INTC,MSFT,MSTR,NOW,ONDS,PLTR,PYPL,SMCI,SOFI,TTD,UBER,
+###SIDEWAYS_Options,AAPL,NVDA,
+
