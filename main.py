@@ -308,7 +308,6 @@ def run_scan():
                 all_matches.extend(res)
 
     csv_file = "output/screener_results.csv"
-    cat_hist_file = "output/catalyst_history.csv"
     os.makedirs("output", exist_ok=True)
 
     names_map = {
@@ -328,41 +327,6 @@ def run_scan():
         "Bullish_Pullback": "Bullish_pullback",
         "Bearish_Pullback": "Bearish_pullback"
     }
-
-    # -----------------------------------------------------
-    # INCREMENTAL CATALYST ACCUMULATION
-    # -----------------------------------------------------
-    if os.path.exists(cat_hist_file):
-        try:
-            df_cat_hist = pd.read_csv(cat_hist_file, dtype=str)
-        except Exception:
-            df_cat_hist = pd.DataFrame(columns=["date", "stock"])
-    else:
-        df_cat_hist = pd.DataFrame(columns=["date", "stock"])
-
-    today_catalysts = []
-    if all_matches:
-        for m in all_matches:
-            if latest_market_date and str(m.get("marketdate")) != str(latest_market_date):
-                continue
-            s_name = names_map.get(m.get("screener_name"), m.get("screener_name"))
-            if s_name == "Bullish_catalyst":
-                today_catalysts.append(m["stock"])
-
-    date_str = str(latest_market_date) if latest_market_date else pd.Timestamp.now().strftime("%Y%m%d")
-    if today_catalysts:
-        new_cat_rows = pd.DataFrame([{"date": date_str, "stock": s} for s in today_catalysts])
-        df_cat_hist = pd.concat([df_cat_hist, new_cat_rows], ignore_index=True)
-        df_cat_hist = df_cat_hist.drop_duplicates(subset=["date", "stock"])
-
-    days_to_keep = getattr(config, "CATALYST_DAYS_TO_KEEP", 5)
-    if days_to_keep and days_to_keep > 0 and not df_cat_hist.empty:
-        unique_dates = sorted(df_cat_hist["date"].unique())
-        valid_dates = set(unique_dates[-days_to_keep:])
-        df_cat_hist = df_cat_hist[df_cat_hist["date"].isin(valid_dates)]
-
-    df_cat_hist.to_csv(cat_hist_file, index=False)
-    accumulated_catalysts = df_cat_hist["stock"].unique().tolist() if not df_cat_hist.empty else []
 
     df_new = pd.DataFrame(all_matches) if all_matches else pd.DataFrame()
     if not df_new.empty and latest_market_date:
@@ -403,30 +367,16 @@ def run_scan():
         print("=" * 80)
         
         for strategy in df_new["screener_name"].unique():
-            if strategy == "Bullish_catalyst":
-                continue
             tickers = df_new[df_new["screener_name"] == strategy]["stock"].unique().tolist()
             if tickers:
                 ticker_string = ",".join(tickers)
                 print(f"###{strategy},{ticker_string},")
-        
-        # Always output accumulated incremental catalyst list
-        if accumulated_catalysts:
-            print(f"###Bullish_catalyst,{','.join(accumulated_catalysts)},")
                 
         print("=" * 80 + "\n")
         
     else:
         print("\nNo matches found today across any registered screeners.")
-        if not os.path.exists(csv_file):
-            pd.DataFrame(columns=["marketdate", "screener_name", "stock"]).to_csv(csv_file, index=False)
-        
-        if accumulated_catalysts:
-            print("\n" + "=" * 80)
-            print("                      TRADINGVIEW WATCHLIST EXPORT                       ")
-            print("=" * 80)
-            print(f"###Bullish_catalyst,{','.join(accumulated_catalysts)},")
-            print("=" * 80 + "\n")
+        pd.DataFrame(columns=["marketdate", "screener_name", "stock"]).to_csv(csv_file, index=False)
 
 if __name__ == "__main__":
     run_scan()

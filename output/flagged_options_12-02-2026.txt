@@ -1,0 +1,51 @@
+=== 2026-12-02 SCAN ===
+Watchlist: 268 | Signals: 6TMG / 15TMJ / 2J+G
+Bias: 10 bullish-only | 7 bearish-only | 1 mixed
+
+--- LEGEND FOR AI ---
+SIG Types      : TMG = Short Covering | TMJ = Short Build-Up | J+G = Combo
+CONF           : TRUE if underlying stock confirmed the directional flow
+PRICE Δ        : Intraday price change of the options premium
+(+X, ΣY)       : Breadth: +X identical block trades found | Macro Net: Aggregated total OI volume of Y across all strikes
+Context Flags  : [IVR+] = High IV Rank (Sell premium) | [OVRP] = IV > RV (Expensive) | [ER] = Imminent Earnings
+                 [IVR-] = Low IV Rank (Buy premium)   | [UNDP] = IV < RV (Underpriced) | [UVOL] = Unusually High Volume
+---------------------
+
+--- BULLISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+INTC    | J+G | Combo |        MIX |    Multi | Multi      |   2 | FALS |   $425,799 |            |         
+INTC    | TMG | Call  |   ATM 0.8% |    60.00 | 2026-12-04 |   2 | FALS |   $425,799 |     -2,359 |    +0.06
+INTC    | TMJ | Put   |   OTM 4.1% |    58.00 | 2026-12-04 |   2 | FALS |    $63,965 |      1,163 |    -1.08
+IREN    | J+G | Combo |        MIX |    Multi | Multi      |  79 | TRUE |   $451,802 |            |         
+IREN    | TMG | Call  |   OTM 4.6% |    17.00 | 2027-02-19 |  79 | TRUE |   $451,802 |     -1,423 |    +0.59  (+1, Σ-2,644)
+IREN    | TMJ | Put   |   OTM 4.7% |    15.50 | 2026-12-04 |   2 | TRUE |    $40,085 |      1,179 |    -0.89
+ANT     | TMG | Call  |  ITM 10.5% |   100.00 | 2026-12-18 |  16 | TRUE | $6,386,700 |     -4,188 |    +3.05  (+3, Σ-13,598)
+IONQ    | TMG | Call  |   ITM 1.0% |    28.50 | 2026-12-04 |   2 | TRUE |   $291,496 |     -2,763 |    +0.62
+MARA    | TMG | Call  |   ITM 6.1% |     6.00 | 2026-12-04 |   2 | TRUE |   $111,578 |     -2,374 |    +0.27
+PLTR    | TMG | Call  |   ITM 4.8% |   175.00 | 2026-12-04 |   2 | TRUE | $1,394,859 |     -1,438 |    +7.72
+CLOV    | TMJ | Put   |   ATM 0.8% |     4.00 | 2026-12-11 |   9 | TRUE |    $26,975 |      2,075 |    -0.13
+COIN    | TMJ | Put   |   OTM 1.0% |   107.00 | 2026-12-04 |   2 | FALS |   $423,689 |      1,948 |    -3.38
+TSLA    | TMJ | Put   |   OTM 3.4% |   410.00 | 2026-12-11 |   9 | NEUT |   $743,850 |      1,140 |    -5.95  (+1, Σ2,348)
+UBER    | TMJ | Put   |   OTM 1.7% |    65.00 | 2026-12-04 |   2 | TRUE |   $148,416 |      4,638 |    -0.40
+
+--- BEARISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+AAPL    | TMJ | Call  |   OTM 2.6% |   360.00 | 2026-12-04 |   2 | NEUT |    $26,505 |      1,178 |    -1.14
+AMZN    | TMJ | Call  |   OTM 4.8% |   275.00 | 2026-12-04 |   2 | NEUT |    $35,750 |      1,375 |    -0.17
+GOOG    | TMJ | Call  |   OTM 4.9% |   302.50 | 2026-12-04 |   2 | TRUE |    $26,702 |      1,027 |    -1.48
+GOOGL   | TMJ | Call  |   OTM 4.6% |   305.00 | 2026-12-04 |   2 | TRUE |    $59,247 |      1,823 |    -1.61
+PYPL    | TMJ | Call  |   OTM 1.7% |    60.00 | 2026-12-04 |   2 | TRUE |    $38,619 |      1,839 |    -0.20
+SNDK    | TMJ | Call  |   ATM 0.1% |    90.00 | 2026-12-04 |   2 | TRUE |   $942,354 |      2,813 |    -1.45  (+1, Σ4,022)
+SPCX    | TMJ | Call  |   ATM 0.1% |   140.00 | 2026-12-04 |   2 | FALS |   $550,970 |      2,380 |    -0.33
+
+--- SIDEWAYS ---
+STOCK   | DIR     | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+NVDA    | bearish | TMJ | Call  |   ITM 1.1% |   150.00 | 2027-02-19 |  79 | TRUE | $3,965,767 |      2,571 |    -0.95  (+1, Σ4,670)
+NVDA    | BULLISH | TMJ | Put   |   OTM 1.1% |   150.00 | 2026-12-04 |   2 | FALS | $1,521,100 |      5,300 |    -1.83  (+2, Σ7,685)
+        |         |     |       |          |            |     |       |      |            | net_signal: | +3,015
+
+--- TRADINGVIEW WATCHLIST ---
+###BU_Options,INTC,IREN,ANT,IONQ,MARA,PLTR,CLOV,COIN,TSLA,UBER,
+###BE_Options,AAPL,AMZN,GOOG,GOOGL,PYPL,SNDK,SPCX,
+###SIDEWAYS_Options,NVDA,
+

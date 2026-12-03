@@ -5,10 +5,6 @@ MIN_ADR_PERCENT = 4.0
 # 0.25 means the gap must shrink to at least 25% of its recent peak.
 MACD_HOOK_COMPRESSION = 0.25
 
-# Number of trading days to retain stocks in the incremental Bullish Catalyst list.
-# (e.g., 5 means stocks stay in the list for 5 trading days. Set to 0 or None to keep indefinitely).
-CATALYST_DAYS_TO_KEEP = 5
-
 # -----------------------------------------------------
 # MASTER STRATEGY TOGGLES
 # -----------------------------------------------------
