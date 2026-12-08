@@ -1,0 +1,83 @@
+Act as an institutional options flow analyst. Analyze the options flow report below using my exact signal definitions (do not reinterpret them):
+- TMG = Short Covering (STRONG signal): OI down + Price up -> Call = Bullish, Put = Bearish
+- LOB = Long Build-Up (STRONG signal): OI up + Price up -> Call = Bullish, Put = Bearish
+- TMJ = Short Build-Up (MILD signal / resistance or support wall): OI up + Price down -> Put = Bullish support, Call = Bearish resistance
+- LOC = Long Covering / Unwinding: OI down + Price down -> Put = Bullish, Call = Bearish
+- Ignore UNCONF rows unless their OI/notional is huge. Focus mainly on near-term expiries (< 60 DTE) and HEAVY flows.
+
+Give me a concise, bulleted trading brief:
+1. Overall Bias (Bullish / Bearish / Neutral) & Confidence (High / Medium / Low)
+2. Key Support & Resistance levels (strikes where institutions are building walls or covering)
+3. Multi-Day Trend Shift (is smart money accelerating, reversing, or hedging vs prior days?)
+4. Actionable Takeaway (1-2 sentences on how to trade or avoid this stock)
+
+============================================================================================================
+  OPTIONS FLOW DEEP REVIEW: ANT  |  SESSION: 12-08-2026
+============================================================================================================
+  Anthropic PBC Cl A (ANT)  |  Price: $116.8 (1.12, +0.97%)
+  Options Vol: 739,396  |  Call/Put: 53.6% / 46.4% (P/C: 0.87)  |  IV Rank: 9.50% (Pctl 9%, IV/HV 0.00)
+------------------------------------------------------------------------------------------------------------
+  LEGEND: TMG = Short Covering (Strong) | LOB = Long Build-Up | TMJ = Short Build-Up (Mild) | LOC = Long Covering
+          [HEAVY] = Notional >= $500k OR |OI Chg| >= 2,000 contracts
+------------------------------------------------------------------------------------------------------------
+
+[1] SIGNAL VERDICT: STRONGLY BEARISH
+    Bullish Flow: $      47,325 (1,262 OI)   |   Bearish Flow: $  10,327,572 (27,121 OI)
+    TMG (Short Covering (Strong)):  BULL  0x ($         0, OI       +0)  |  BEAR  1x ($   847,980, OI   -4,711)
+    LOB (Long Build-Up          ):  BULL  0x ($         0, OI       +0)  |  BEAR  3x ($ 3,258,717, OI   +8,714)
+    TMJ (Short Build-Up (Mild)  ):  BULL  0x ($         0, OI       +0)  |  BEAR  5x ($ 6,220,875, OI  +13,696)
+    LOC (Long Covering / Unwind ):  BULL  1x ($    47,325, OI   -1,262)  |  BEAR  0x ($         0, OI       +0)
+    UNCONF (No prior price)       :   8x ($ 7,930,885) -- see table below
+
+[2] OI FLOW BY STRIKE & EXPIRY (18 contracts)
+  SIG   | BIAS    | EXP        | DTE | TYPE |   STRIKE |      MONEY |    OI CHG |  OPEN INT |    MID |     CHG |    NOTIONAL | NOTE
+  ---------------------------------------------------------------------------------------------------------------------------------
+  TMG   | BEARISH | 2026-12-11 |   3 | Put  |   110.00 |   OTM 5.8% |    -4,711 |     8,193 |   1.80 |   +0.20 |    $847,980 | HEAVY, V/OI 3.56
+  LOB   | BEARISH | 2027-01-15 |  38 | Put  |   100.00 |  OTM 14.4% |    +5,645 |    22,104 |   4.80 |   +0.80 |  $2,709,600 | HEAVY, V/OI 0.36
+  LOB   | BEARISH | 2026-12-24 |  16 | Put  |   100.00 |  OTM 14.4% |    +1,390 |     4,171 |   2.35 |   +0.20 |    $326,649 | V/OI 1.19
+  LOB   | BEARISH | 2027-01-15 |  38 | Put  |    80.00 |  OTM 31.5% |    +1,679 |    20,745 |   1.32 |   +0.02 |    $222,467 | V/OI 0.16
+  TMJ   | BEARISH | 2028-01-21 | 409 | Call |   200.00 |  OTM 71.2% |    +2,738 |     6,138 |  15.00 |   -4.15 |  $4,107,000 | HEAVY, V/OI 0.24
+  TMJ   | BEARISH | 2026-12-11 |   3 | Call |   119.00 |   OTM 1.9% |    +2,282 |     2,853 |   3.40 |   -7.35 |    $775,880 | HEAVY, V/OI 1.06
+  TMJ   | BEARISH | 2026-12-11 |   3 | Call |   120.00 |   OTM 2.7% |    +1,938 |     7,925 |   3.03 |   -7.22 |    $586,245 | HEAVY, V/OI 3.55
+  TMJ   | BEARISH | 2026-12-11 |   3 | Call |   125.00 |   OTM 7.0% |    +2,962 |    12,085 |   1.55 |   -5.85 |    $459,110 | HEAVY, V/OI 2.78
+  TMJ   | BEARISH | 2026-12-11 |   3 | Call |   130.00 |  OTM 11.3% |    +3,776 |    11,125 |   0.78 |   -4.38 |    $292,640 | HEAVY, V/OI 0.73
+  LOC   | BULLISH | 2026-12-11 |   3 | Put  |   100.00 |  OTM 14.4% |    -1,262 |     9,989 |   0.38 |   -0.18 |     $47,325 | V/OI 1.61
+  OI+   | UNCONF  | 2028-01-21 | 409 | Put  |    80.00 |  OTM 31.5% |    +2,251 |     7,029 |  13.30 |     N/A |  $2,993,830 | HEAVY, V/OI 0.43
+  OI-   | UNCONF  | 2026-12-11 |   3 | Call |   100.00 |  ITM 14.4% |    -1,647 |     2,781 |  16.95 |     N/A |  $2,791,665 | HEAVY, V/OI 0.21
+  OI+   | UNCONF  | 2026-12-18 |  10 | Call |   116.00 |   ATM 0.7% |    +1,112 |     1,234 |   7.50 |     N/A |    $834,000 | HEAVY, V/OI 0.82
+  OI+   | UNCONF  | 2026-12-18 |  10 | Call |   120.00 |   OTM 2.7% |    +1,318 |    27,229 |   5.65 |     N/A |    $744,670 | HEAVY, V/OI 0.28
+  OI+   | UNCONF  | 2026-12-11 |   3 | Put  |   107.00 |   OTM 8.4% |    +2,005 |     2,634 |   1.15 |     N/A |    $230,575 | HEAVY, V/OI 1.94
+  OI+   | UNCONF  | 2026-12-18 |  10 | Call |   135.00 |  OTM 15.6% |    +1,201 |     6,081 |   1.75 |     N/A |    $210,175 | V/OI 1.73
+  OI+   | UNCONF  | 2026-12-11 |   3 | Put  |   103.00 |  OTM 11.8% |    +1,057 |     1,778 |   0.60 |     N/A |     $63,420 | V/OI 0.28
+  OI-   | UNCONF  | 2026-12-18 |  10 | Call |   150.00 |  OTM 28.4% |    -1,251 |     7,092 |   0.50 |     N/A |     $62,550 | V/OI 0.65
+
+[3] EXPIRY & STRIKE CONCENTRATION (Top Expiries by Notional)
+    2028-01-21 (409 DTE) |  2 strikes | Bull $         0 vs Bear $ 4,107,000 | Lead: Call 200.00 (TMJ BEARISH, OI +2,738)
+    2026-12-11 (  3 DTE) |  9 strikes | Bull $    47,325 vs Bear $ 2,961,855 | Lead: Call 100.00 (OI- UNCONF, OI -1,647)
+    2027-01-15 ( 38 DTE) |  2 strikes | Bull $         0 vs Bear $ 2,932,067 | Lead: Put 100.00 (LOB BEARISH, OI +5,645)
+    2026-12-18 ( 10 DTE) |  4 strikes | Bull $         0 vs Bear $         0 | Lead: Call 116.00 (OI+ UNCONF, OI +1,112)
+    2026-12-24 ( 16 DTE) |  1 strikes | Bull $         0 vs Bear $   326,649 | Lead: Put 100.00 (LOB BEARISH, OI +1,390)
+
+[4] TOP UNUSUAL OPTIONS ACTIVITY (41 total rows; showing top 10 by Volume)
+  EXP        | DTE | TYPE |   STRIKE |      MONEY |   VOLUME | OPEN INT | VOL/OI |    MID |   DELTA |      IV
+  -----------------------------------------------------------------------------------------------------------
+  2026-12-11 |   3 | Call |   125.00 |   OTM 7.0% |   33,643 |   12,085 |   2.78 |   1.55 |   +0.25 | 103.04%
+  2026-12-11 |   3 | Put  |   110.00 |   OTM 5.8% |   29,143 |    8,193 |   3.56 |   1.80 |   -0.25 | 107.31%
+  2026-12-11 |   3 | Call |   120.00 |   OTM 2.7% |   28,146 |    7,925 |   3.55 |   3.03 |   +0.41 | 103.45%
+  2026-12-11 |   3 | Put  |   115.00 |   OTM 1.5% |   24,450 |    4,260 |   5.74 |   3.55 |   -0.42 | 105.17%
+  2028-01-21 | 409 | Put  |   100.00 |  OTM 14.4% |   15,672 |    1,528 |  10.26 |  21.80 |   -0.26 |  71.43%
+  2028-01-21 | 409 | Call |   170.00 |  OTM 45.5% |   15,607 |    4,590 |   3.40 |  20.10 |   +0.46 |  67.21%
+  2027-07-16 | 219 | Call |   195.00 |  OTM 67.0% |   10,539 |      173 |  60.92 |   7.80 |   +0.26 |  69.34%
+  2026-12-31 |  23 | Call |   135.00 |  OTM 15.6% |   10,164 |      453 |  22.44 |   3.35 |   +0.26 |  78.09%
+  2026-12-24 |  16 | Put  |    90.00 |  OTM 22.9% |    8,574 |    1,155 |   7.42 |   0.98 |   -0.08 |  97.36%
+  2026-12-11 |   3 | Call |   116.00 |   ATM 0.7% |    7,437 |      622 |  11.96 |   4.80 |   +0.55 | 103.83%
+
+[5] MULTI-DAY FLOW TREND (Last 5 available sessions)
+  DATE       |    PRICE |    %CHG |   P/C | BULL NOTIONAL | BEAR NOTIONAL | VERDICT          | SIGNALS
+  ----------------------------------------------------------------------------------------------------
+  11-30-2026 |   106.45 | +15.86% |  0.86 | $  58,587,065 | $           0 | STRONGLY BULLISH | LOB(BU):11 LOC(BU):1 TMG(BU):1 TMJ(BU):8
+  12-02-2026 |   111.78 |  +0.92% |  0.85 | $  20,555,985 | $   1,144,797 | STRONGLY BULLISH | LOB(BU):4 LOC(BU):1 TMG(BU):4 TMJ(BE):2 TMJ(BU):8
+  12-03-2026 |   121.04 |  +8.28% |  0.74 | $ 226,023,687 | $           0 | STRONGLY BULLISH | LOB(BU):16 LOC(BU):1 TMG(BU):1 TMJ(BU):16
+  12-04-2026 |      126 |  +4.10% |  0.94 | $ 118,201,720 | $     529,072 | STRONGLY BULLISH | LOB(BU):8 LOC(BE):1 LOC(BU):1 TMG(BU):4 TMJ(BU):13
+  12-08-2026 |    116.8 |  +0.97% |  0.87 | $      47,325 | $  10,327,572 | STRONGLY BEARISH | LOB(BE):3 LOC(BU):1 TMG(BE):1 TMJ(BE):5
+============================================================================================================

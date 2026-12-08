@@ -6,7 +6,6 @@ import reporter
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--active', nargs='+', required=True)
-    ap.add_argument('--flow', nargs='+', required=False)
     ap.add_argument('--decoi', nargs='+', required=True)
     ap.add_argument('--incoi', nargs='+', required=True)
     ap.add_argument('--unusual', nargs='+', required=True)
@@ -18,12 +17,6 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--debug', action='store_true')
     ap.add_argument('--exclude-same-day', action='store_true', default=True)
-    ap.add_argument('--earnings', nargs='*')
-    ap.add_argument('--ivr-high', nargs='*')
-    ap.add_argument('--ivrv-high', nargs='*')
-    ap.add_argument('--ivr-low', nargs='*')
-    ap.add_argument('--ivrv-low', nargs='*')
-    ap.add_argument('--uvol', nargs='*')
     args = ap.parse_args()
 
     date_obj = data_loader.extract_file_date(args.active[0])
@@ -48,30 +41,6 @@ def main():
     data_loader.update_snapshot(date_obj, [decoi_rows, incoi_rows, unusual_rows])
     prior_prices = data_loader.load_prior_snapshot(date_obj)
 
-    context_flags = {'er': set(), 'ivr_high': set(), 'ivrv_high': set(), 'ivr_low': set(), 'ivrv_low': set(), 'uvol': set()}
-    if args.earnings:
-        for f in args.earnings: context_flags['er'].update(r.get('Symbol') for r in data_loader.read_csv(f) if r.get('Symbol'))
-    if args.ivr_high:
-        for f in args.ivr_high:
-            for r in data_loader.read_csv(f):
-                sym = r.get('Symbol')
-                ivr = data_loader.to_num(r.get('IV Rank') or r.get('IV Pctl'))
-                if sym and ivr == ivr and ivr >= 80:
-                    context_flags['ivr_high'].add(sym)
-    if args.ivrv_high:
-        for f in args.ivrv_high: context_flags['ivrv_high'].update(r.get('Symbol') for r in data_loader.read_csv(f) if r.get('Symbol'))
-    if args.ivr_low:
-        for f in args.ivr_low:
-            for r in data_loader.read_csv(f):
-                sym = r.get('Symbol')
-                ivr = data_loader.to_num(r.get('IV Rank') or r.get('IV Pctl'))
-                if sym and ivr == ivr and ivr <= 20:
-                    context_flags['ivr_low'].add(sym)
-    if args.ivrv_low:
-        for f in args.ivrv_low: context_flags['ivrv_low'].update(r.get('Symbol') for r in data_loader.read_csv(f) if r.get('Symbol'))
-    if args.uvol:
-        for f in args.uvol: context_flags['uvol'].update(r.get('Symbol') for r in data_loader.read_csv(f) if r.get('Symbol'))
-
     has_direct_change = any(('Change' in r or 'Net Change' in r or 'Price Change' in r) for r in (decoi_rows[:5] + incoi_rows[:5]))
     stats = {
         'a_out': [], 'b_out': [], 'c_out': [],
@@ -81,8 +50,8 @@ def main():
     }
 
     if prior_prices is not None or has_direct_change:
-        groups_a, stats_a = signal_engine.process_signal(decoi_rows, watchlist, prior_prices, voloi_map, context_flags, args.moneyness_max, args.oi_chg_min, 'A', current_date=date_obj, exclude_same_day=args.exclude_same_day)
-        groups_b, stats_b = signal_engine.process_signal(incoi_rows, watchlist, prior_prices, voloi_map, context_flags, args.moneyness_max, args.oi_chg_min, 'B', current_date=date_obj, exclude_same_day=args.exclude_same_day)
+        groups_a, stats_a = signal_engine.process_signal(decoi_rows, watchlist, prior_prices, voloi_map, args.moneyness_max, args.oi_chg_min, 'A', current_date=date_obj, exclude_same_day=args.exclude_same_day)
+        groups_b, stats_b = signal_engine.process_signal(incoi_rows, watchlist, prior_prices, voloi_map, args.moneyness_max, args.oi_chg_min, 'B', current_date=date_obj, exclude_same_day=args.exclude_same_day)
         
         stats['a_stats'] = stats_a
         stats['b_stats'] = stats_b
@@ -110,8 +79,7 @@ def main():
                     '_notional_value': 0,
                     '_lead_notional': 0,
                     'days_to_expiry': 0,
-                    'price_confirmed': 'neutral',
-                    'flags': ''
+                    'price_confirmed': 'neutral'
                 })
 
     for sym_res in stats['c_out']:
@@ -122,7 +90,6 @@ def main():
                 sym_res['_lead_notional'] = a_res['_lead_notional']
                 sym_res['days_to_expiry'] = a_res['days_to_expiry']
                 sym_res['price_confirmed'] = a_res['price_confirmed']
-                sym_res['flags'] = a_res.get('flags', '')
                 break
                 
     results = stats['c_out'] + stats['a_out'] + stats['b_out']

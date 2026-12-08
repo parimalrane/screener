@@ -27,7 +27,7 @@ def get_mid_price(r):
         return (bid + ask) / 2
     return float('nan')
 
-def process_signal(rows, watchlist, prior_prices, voloi_map, context_flags, moneyness_max, oi_chg_min, signal_type, current_date=None, exclude_same_day=True):
+def process_signal(rows, watchlist, prior_prices, voloi_map, moneyness_max, oi_chg_min, signal_type, current_date=None, exclude_same_day=True):
     groups = {}
 
     
@@ -171,15 +171,6 @@ def process_signal(rows, watchlist, prior_prices, voloi_map, context_flags, mone
             price_confirmed = 'false'
             
         notional_value = abs(oi_chg) * mid_today * 100
-        
-        flag_list = []
-        if context_flags:
-            if sym in context_flags.get('er', set()): flag_list.append('ER')
-            if sym in context_flags.get('ivr_high', set()): flag_list.append('IVR+')
-            if sym in context_flags.get('ivrv_high', set()): flag_list.append('OVRP')
-            if sym in context_flags.get('ivr_low', set()): flag_list.append('IVR-')
-            if sym in context_flags.get('ivrv_low', set()): flag_list.append('UNDP')
-            if sym in context_flags.get('uvol', set()): flag_list.append('UVOL')
 
         entry = {
             'symbol': sym,
@@ -192,8 +183,7 @@ def process_signal(rows, watchlist, prior_prices, voloi_map, context_flags, mone
             'vol_oi': voloi_map.get(key, ''),
             'notional_value': notional_value,
             'days_to_expiry': days_to_expiry,
-            'price_confirmed': price_confirmed,
-            'flags': ",".join(flag_list)
+            'price_confirmed': price_confirmed
         }
         groups.setdefault((sym, direction), []).append(entry)
         
@@ -251,7 +241,6 @@ def consolidate_groups(groups, signal_name, watchlist):
             '_notional_value': total_notional,
             '_lead_notional': lead['notional_value'],
             'days_to_expiry': lead['days_to_expiry'],
-            'price_confirmed': lead['price_confirmed'],
-            'flags': lead.get('flags', '')
+            'price_confirmed': lead['price_confirmed']
         })
     return out

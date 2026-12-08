@@ -1,0 +1,50 @@
+Act as an institutional options flow analyst. Analyze the daily options scan below using my exact signal definitions (do not reinterpret them):
+- TMG = Short Covering (STRONG signal): OI down + Price up -> Call = Bullish, Put = Bearish
+- TMJ = Short Build-Up (MILD signal / support or resistance wall): OI up + Price down -> Put = Bullish, Call = Bearish
+- J+G = Combo (STRONGEST signal): Both TMG and TMJ triggered in the same direction
+- CONF = TRUE if underlying stock price confirmed the directional flow
+- (+X, ΣY) = +X additional strikes triggered, with total aggregated OI change of Y
+
+Give me a concise, bulleted daily brief:
+1. Overall Market Sentiment (Bullish vs Bearish flow & standout themes)
+2. Top 3-5 Highest-Conviction Bullish & Bearish Setups (prioritize J+G, TMG, high notional, CONF=TRUE, near-term DTE)
+3. Notable Sideways / Pinned Stocks (if any)
+4. Key Risks or Trap Setups to Avoid (e.g., CONF=FALS or far-dated OTM LEAPS)
+
+=== 2026-12-08 SCAN ===
+Watchlist: 257 | Signals: 6TMG / 11TMJ / 1J+G
+Bias: 3 bullish-only | 11 bearish-only | 1 mixed
+
+--- BULLISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+IBM     | TMG | Call  |  OTM 60.7% |   460.00 | 2027-06-17 | 191 | TRUE | $5,009,894 |    -16,399 |    +0.78
+KO      | TMJ | Put   |   OTM 1.1% |    96.00 | 2026-12-11 |   3 | TRUE |    $47,109 |      1,149 |    -0.78
+SPCX    | TMJ | Put   |   OTM 3.8% |   130.00 | 2027-01-15 |  38 | TRUE | $1,578,330 |      2,223 |    -1.35  (+1, Σ3,242)
+
+--- BEARISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+ANT     | J+G | Combo |        MIX |    Multi | Multi      |   3 | FALS |   $847,980 |            |         
+ANT     | TMG | Put   |   OTM 5.8% |   110.00 | 2026-12-11 |   3 | FALS |   $847,980 |     -4,711 |    +0.20
+ANT     | TMJ | Call  |   OTM 1.9% |   119.00 | 2026-12-11 |   3 | FALS |   $775,880 |      2,282 |    -7.35  (+1, Σ4,220)
+INTC    | TMG | Put   |   ITM 8.4% |    60.00 | 2026-12-11 |   3 | TRUE |   $942,450 |     -1,830 |    +1.73
+JPM     | TMG | Put   |   ATM 0.5% |   310.00 | 2026-12-11 |   3 | TRUE |   $414,809 |     -1,257 |    +0.78
+MARA    | TMG | Put   |  ITM 16.0% |     5.50 | 2026-12-11 |   3 | TRUE |   $146,124 |     -1,804 |    +0.19
+NVDA    | TMG | Put   |  ITM 15.5% |   150.00 | 2027-03-19 | 101 | TRUE | $7,409,250 |     -2,670 |    +6.18  (+1, Σ-3,739)
+MSTR    | TMJ | Call  |   ATM 0.9% |    65.00 | 2026-12-11 |   3 | TRUE |   $400,365 |      1,395 |    -2.21
+NU      | TMJ | Call  |   ATM 0.1% |    12.00 | 2026-12-11 |   3 | TRUE |    $93,901 |      2,439 |    -0.05  (+1, Σ3,813)
+ORCL    | TMJ | Call  |   OTM 2.9% |   100.00 | 2026-12-11 |   3 | FALS |   $435,955 |      2,253 |    -0.91
+PFE     | TMJ | Call  |   ATM 0.9% |    29.00 | 2026-12-18 |  10 | TRUE |   $184,415 |      3,353 |    -0.07
+SNDK    | TMJ | Call  |   ATM 0.4% |    90.00 | 2026-12-11 |   3 | TRUE |   $626,990 |      1,378 |   -10.35
+UBER    | TMJ | Call  |   OTM 4.2% |    65.00 | 2026-12-11 |   3 | TRUE |   $113,898 |      5,556 |    -0.96
+
+--- SIDEWAYS ---
+STOCK   | DIR     | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+AMZN    | bearish | TMJ | Call  |   ATM 0.2% |   260.00 | 2026-12-09 |   1 | FALS |   $394,071 |      1,927 |    -0.06
+AMZN    | BULLISH | TMJ | Put   |   OTM 2.7% |   252.50 | 2026-12-09 |   1 | TRUE |    $47,137 |      1,036 |    -3.00
+        |         |     |       |          |            |     |       |      |            | net_signal: | -891
+
+--- TRADINGVIEW WATCHLIST ---
+###BU_Options,IBM,KO,SPCX,
+###BE_Options,ANT,INTC,JPM,MARA,NVDA,MSTR,NU,ORCL,PFE,SNDK,UBER,
+###SIDEWAYS_Options,AMZN,
+

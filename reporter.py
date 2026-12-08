@@ -67,19 +67,22 @@ def print_terminal_tables(results, stats, args, date_str, watchlist, rank):
         f"Watchlist: {len(watchlist)} | Signals: {len(stats['a_out'])}TMG / {len(stats['b_out'])}TMJ / {len(stats['c_out'])}J+G\n"
         f"Bias: {bullish_only} bullish-only | {bearish_only} bearish-only | {mixed_count} mixed"
     )
-    
-    legend = (
-        "--- LEGEND FOR AI ---\n"
-        "SIG Types      : TMG = Short Covering | TMJ = Short Build-Up | J+G = Combo\n"
-        "CONF           : TRUE if underlying stock confirmed the directional flow\n"
-        "PRICE Δ        : Intraday price change of the options premium\n"
-        "(+X, ΣY)       : Breadth: +X identical block trades found | Macro Net: Aggregated total OI volume of Y across all strikes\n"
-        "Context Flags  : [IVR+] = High IV Rank (Sell premium) | [OVRP] = IV > RV (Expensive) | [ER] = Imminent Earnings\n"
-        "                 [IVR-] = Low IV Rank (Buy premium)   | [UNDP] = IV < RV (Underpriced) | [UVOL] = Unusually High Volume\n"
-        "---------------------"
+
+    claude_prompt = (
+        "Act as an institutional options flow analyst. Analyze the daily options scan below using my exact signal definitions (do not reinterpret them):\n"
+        "- TMG = Short Covering (STRONG signal): OI down + Price up -> Call = Bullish, Put = Bearish\n"
+        "- TMJ = Short Build-Up (MILD signal / support or resistance wall): OI up + Price down -> Put = Bullish, Call = Bearish\n"
+        "- J+G = Combo (STRONGEST signal): Both TMG and TMJ triggered in the same direction\n"
+        "- CONF = TRUE if underlying stock price confirmed the directional flow\n"
+        "- (+X, ΣY) = +X additional strikes triggered, with total aggregated OI change of Y\n\n"
+        "Give me a concise, bulleted daily brief:\n"
+        "1. Overall Market Sentiment (Bullish vs Bearish flow & standout themes)\n"
+        "2. Top 3-5 Highest-Conviction Bullish & Bearish Setups (prioritize J+G, TMG, high notional, CONF=TRUE, near-term DTE)\n"
+        "3. Notable Sideways / Pinned Stocks (if any)\n"
+        "4. Key Risks or Trap Setups to Avoid (e.g., CONF=FALS or far-dated OTM LEAPS)\n\n"
     )
 
-    print(top_scan + "\n\n" + legend + "\n")
+    print(top_scan + "\n")
     if args.out:
         out_dir = os.path.dirname(args.out)
         if out_dir: os.makedirs(out_dir, exist_ok=True)
@@ -87,7 +90,7 @@ def print_terminal_tables(results, stats, args, date_str, watchlist, rank):
     f_txt = open(txt_out, 'w', encoding='utf-8') if txt_out else None
 
     if f_txt:
-        f_txt.write(top_scan + "\n\n" + legend + "\n\n")
+        f_txt.write(claude_prompt + top_scan + "\n\n")
 
     results_by_symbol = {}
     for r in results:
@@ -170,8 +173,6 @@ def print_terminal_tables(results, stats, args, date_str, watchlist, rank):
                         line += f"  (+{r['_other_count']}, Σ{r['_total_oi_chg']:,.0f})"
                     if r.get('vol_oi'):
                         line += f"  (Vol/OI {r['vol_oi']})"
-                    if r.get('flags'):
-                        line += f"  [{r['flags']}]"
                         
                     print(line)
                     if f_txt: f_txt.write(line + "\n")
@@ -204,8 +205,6 @@ def print_terminal_tables(results, stats, args, date_str, watchlist, rank):
                         line += f"  (+{r['_other_count']}, Σ{r['_total_oi_chg']:,.0f})"
                     if r.get('vol_oi'):
                         line += f"  (Vol/OI {r['vol_oi']})"
-                    if r.get('flags'):
-                        line += f"  [{r['flags']}]"
                         
                     print(line)
                     if f_txt: f_txt.write(line + "\n")
