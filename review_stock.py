@@ -9,18 +9,19 @@ import data_loader
 HEAVY_NOTIONAL = 500_000
 HEAVY_OI_CHG = 2_000
 
-CLAUDE_PROMPT = """Act as an institutional options flow analyst. Analyze the options flow report below using my exact signal definitions (do not reinterpret them):
+CLAUDE_PROMPT = """Act as an institutional options flow analyst. Analyze the options flow report(s) below using my exact signal definitions (do not reinterpret them):
 - TMG = Short Covering (STRONG signal): OI down + Price up -> Call = Bullish, Put = Bearish
 - LOB = Long Build-Up (STRONG signal): OI up + Price up -> Call = Bullish, Put = Bearish
 - TMJ = Short Build-Up (MILD signal / resistance or support wall): OI up + Price down -> Put = Bullish support, Call = Bearish resistance
 - LOC = Long Covering / Unwinding: OI down + Price down -> Put = Bullish, Call = Bearish
 - Ignore UNCONF rows unless their OI/notional is huge. Focus mainly on near-term expiries (< 60 DTE) and HEAVY flows.
 
-Give me a concise, bulleted trading brief:
+For each stock, give me a concise, bulleted trading brief:
 1. Overall Bias (Bullish / Bearish / Neutral) & Confidence (High / Medium / Low)
 2. Key Support & Resistance levels (strikes where institutions are building walls or covering)
 3. Multi-Day Trend Shift (is smart money accelerating, reversing, or hedging vs prior days?)
 4. Actionable Takeaway (1-2 sentences on how to trade or avoid this stock)
+If multiple stocks are included, end with a quick ranking of the best setups.
 """
 
 
@@ -45,14 +46,28 @@ def get_available_dates():
     return sorted(dates.items(), key=lambda x: x[0])
 
 
+_CSV_CACHE = {}
+_PRIOR_CACHE = {}
+
+
 def load_rows_for_symbol(filepath, symbol):
-    if not os.path.exists(filepath):
-        return []
-    out = []
-    for r in data_loader.read_csv(filepath):
-        if r.get("Symbol", "").strip().upper() == symbol:
-            out.append(r)
-    return out
+    if filepath not in _CSV_CACHE:
+        if not os.path.exists(filepath):
+            _CSV_CACHE[filepath] = {}
+        else:
+            grouped = {}
+            for r in data_loader.read_csv(filepath):
+                s = r.get("Symbol", "").strip().upper()
+                if s:
+                    grouped.setdefault(s, []).append(r)
+            _CSV_CACHE[filepath] = grouped
+    return _CSV_CACHE[filepath].get(symbol, [])
+
+
+def get_prior_snapshot(date_obj):
+    if date_obj not in _PRIOR_CACHE:
+        _PRIOR_CACHE[date_obj] = data_loader.load_prior_snapshot(date_obj)
+    return _PRIOR_CACHE[date_obj]
 
 
 def get_contract_price(r):
@@ -139,7 +154,7 @@ def analyze_date(symbol, date_obj, date_str):
         if underlying != underlying:
             underlying = data_loader.to_num(r.get("Price~"))
 
-    prior_prices = data_loader.load_prior_snapshot(date_obj)
+    prior_prices = get_prior_snapshot(date_obj)
 
     entries = []
     seen = set()
@@ -484,25 +499,49 @@ def format_report(symbol, current, history):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Deep single-stock options flow review.")
-    ap.add_argument("symbol", help="Stock ticker symbol (e.g. ANT, AMZN, NVDA)")
+    ap = argparse.ArgumentParser(description="Deep single or multi-stock options flow review.")
+    ap.add_argument("symbols", nargs="+", help="One or more ticker symbols (comma or space separated, e.g. ANT,AMZN,NVDA)")
     ap.add_argument("--date", default=None, help="Target date in MM-DD-YYYY (default: latest available)")
     ap.add_argument("--days", type=int, default=5, help="Number of recent sessions for multi-day trend (default: 5)")
     ap.add_argument("--out", default=None, help="Optional output file path")
     args = ap.parse_args()
 
-    symbol = args.symbol.strip().upper()
+    # Parse comma/space separated tickers and auto-detect optional trailing MM-DD-YYYY date
+    raw_tokens = []
+    for item in args.symbols:
+        for part in item.split(","):
+            p = part.strip()
+            if p:
+                raw_tokens.append(p)
+
+    date_arg = args.date
+    if not date_arg and raw_tokens and re.match(r"^\d{2}-\d{2}-\d{4}$", raw_tokens[-1]):
+        date_arg = raw_tokens.pop()
+
+    # Deduplicate tickers while preserving order
+    symbols = []
+    seen_syms = set()
+    for t in raw_tokens:
+        u = t.upper()
+        if u not in seen_syms:
+            seen_syms.add(u)
+            symbols.append(u)
+
+    if not symbols:
+        print("[ERROR] No stock tickers provided. Example: review.bat ANT,AMZN,NVDA")
+        return
+
     avail = get_available_dates()
     if not avail:
         print("[ERROR] No Barchart option CSV files found in data/.")
         return
 
-    if args.date:
+    if date_arg:
         try:
-            target_dt = datetime.strptime(args.date.strip(), "%m-%d-%Y")
-            target_str = args.date.strip()
+            target_dt = datetime.strptime(date_arg.strip(), "%m-%d-%Y")
+            target_str = date_arg.strip()
         except ValueError:
-            print(f"[ERROR] Invalid date format '{args.date}'. Expected MM-DD-YYYY.")
+            print(f"[ERROR] Invalid date format '{date_arg}'. Expected MM-DD-YYYY.")
             return
     else:
         target_dt, target_str = avail[-1]
@@ -512,19 +551,30 @@ def main():
     if not hist_dates or hist_dates[-1][0] != target_dt:
         hist_dates.append((target_dt, target_str))
 
-    history = [analyze_date(symbol, dt, ds) for dt, ds in hist_dates]
-    current = history[-1]
+    reports = []
+    for symbol in symbols:
+        history = [analyze_date(symbol, dt, ds) for dt, ds in hist_dates]
+        current = history[-1]
+        reports.append(format_report(symbol, current, history))
 
-    report = format_report(symbol, current, history)
-    print(report)
+    combined_report = "\n\n".join(reports)
+    print(combined_report)
 
-    clipboard_payload = CLAUDE_PROMPT + "\n" + report
+    clipboard_payload = CLAUDE_PROMPT + "\n" + combined_report
 
-    out_path = args.out or f"output/review_{symbol}_{target_str}.txt"
+    if args.out:
+        out_path = args.out
+    elif len(symbols) == 1:
+        out_path = f"output/review_{symbols[0]}_{target_str}.txt"
+    elif len(symbols) <= 4:
+        out_path = f"output/review_{'_'.join(symbols)}_{target_str}.txt"
+    else:
+        out_path = f"output/review_MULTI_{len(symbols)}_{target_str}.txt"
+
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(clipboard_payload + "\n")
-    print(f"\n[*] Saved prompt + report to: {out_path}")
+    print(f"\n[*] Saved prompt + report ({len(symbols)} stock(s)) to: {out_path}")
 
     # Copy Claude prompt + report directly to Windows clipboard
     try:

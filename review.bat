@@ -1,15 +1,10 @@
 @echo off
 if "%~1"=="" goto :usage
-if "%~2"=="" goto :latest
-python "%~dp0review_stock.py" "%~1" --date "%~2"
-exit /b %ERRORLEVEL%
-
-:latest
-python "%~dp0review_stock.py" "%~1"
+python "%~dp0review_stock.py" %*
 exit /b %ERRORLEVEL%
 
 :usage
-echo Usage: review.bat ^<TICKER^> [MM-DD-YYYY]
-echo Example: review.bat ANT
-echo          review.bat ANT 12-08-2026
+echo Usage: review.bat ^<TICKER1,TICKER2,...^> [MM-DD-YYYY]
+echo Example: review.bat ANT,AMZN,NVDA
+echo          review.bat ANT,AMZN 12-08-2026
 exit /b 1
