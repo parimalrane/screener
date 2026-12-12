@@ -1,0 +1,49 @@
+Act as an institutional options flow analyst focusing ONLY on option sellers (writers). Analyze the report(s) below using my exact definitions (do not reinterpret them):
+- TMG = Short Covering / Panic Buying (STRONG signal): OI down + Price up -> Call = Bullish (call sellers panicking/covering), Put = Bearish (put sellers panicking/covering)
+- TMJ = Short Build-Up / Selling Premium (MILD signal / wall): OI up + Price down -> Put = Bullish support floor (put sellers collecting premium), Call = Bearish resistance ceiling (call sellers collecting premium)
+
+For each stock, give me a concise, bulleted brief:
+1. Seller Positioning & Bias (Bullish / Bearish / Neutral) + Confidence (High / Medium / Low)
+2. Where Sellers Are Panicking (TMG) vs. Building Walls to Collect Premium (TMJ) -- key strike levels
+3. 5-Day Shift (are sellers defending levels or getting squeezed out vs prior days?)
+4. Actionable Takeaway (1-2 sentences)
+If multiple stocks are included, end with a quick ranking of the best setups.
+
+==================================================================================================
+  NVDA OPTIONS REVIEW  |  12-09-2026
+==================================================================================================
+  Nvidia Corp | $132.82 (2.96, +2.28%) | Vol: 3,893,450 | C/P: 59.0%/41.0% (P/C 0.70) | IVR: 74.75%
+
+[1] VERDICT: STRONGLY BULLISH   |   BULL: $55,523,372 (131,995 OI)   |   BEAR: $72,732 (4,408 OI)
+    TMG (Short Covering / Panic):  BULL  3x ($11,544,285, OI  -54,726)  |  BEAR  0x ($         0, OI       +0)
+    TMJ (Short Build-Up / Wall ):  BULL 26x ($43,979,087, OI  +77,269)  |  BEAR  1x ($    72,732, OI   +4,408)
+
+[2] TOP SELLER SIGNALS - TMG & TMJ (Showing 7 of 30; DTE<=90)
+  SIG | BIAS    | EXP        | DTE | TYPE |  STRIKE |     MONEY |   OI CHG |    MID |    CHG |    NOTIONAL
+  --------------------------------------------------------------------------------------------------------
+  TMG | BULLISH | 2027-02-19 |  72 | Call |  185.00 | OTM 39.3% |  -48,917 |   2.09 |  +0.31 | $10,248,111
+  TMG | BULLISH | 2026-12-31 |  22 | Call |  155.00 | OTM 16.7% |   -4,023 |   2.45 |  +0.48 |    $983,623
+  TMJ | BULLISH | 2027-02-19 |  72 | Put  |  130.00 |  OTM 2.1% |   +3,586 |  12.27 |  -1.38 |  $4,401,814
+  TMJ | BULLISH | 2026-12-11 |   2 | Put  |  125.00 |  OTM 5.9% |   +8,614 |   1.99 |  -1.11 |  $1,714,186
+  TMJ | BULLISH | 2026-12-16 |   7 | Put  |  125.00 |  OTM 5.9% |   +4,925 |   3.28 |  -1.22 |  $1,612,937
+  TMJ | BULLISH | 2026-12-11 |   2 | Put  |  130.00 |  OTM 2.1% |   +3,880 |   3.45 |  -1.65 |  $1,338,600
+  TMJ | BULLISH | 2026-12-14 |   5 | Put  |  132.00 |  ATM 0.6% |   +2,326 |   5.42 |  -1.45 |  $1,261,855
+
+[3] TOP 5 NEAR-TERM UNUSUAL VOLUME (DTE<=45)
+  EXP        | DTE | TYPE |  STRIKE |     MONEY |   VOLUME | VOL/OI |    MID
+  --------------------------------------------------------------------------
+  2026-12-11 |   2 | Call |  135.00 |  OTM 1.6% |   38,933 |   3.18 |   3.65
+  2026-12-11 |   2 | Call |  132.00 |  ATM 0.6% |   24,187 |   7.18 |   5.05
+  2026-12-11 |   2 | Call |  130.00 |  ITM 2.1% |   23,124 |   2.31 |   6.20
+  2026-12-11 |   2 | Put  |  117.00 | OTM 11.9% |   20,172 |  14.53 |   0.66
+  2026-12-11 |   2 | Call |  134.00 |  ATM 0.9% |   18,362 |  10.01 |   4.10
+
+[4] 5-DAY FLOW TREND
+  DATE       |   PRICE |    %CHG |  P/C | BULL NOTIONAL | BEAR NOTIONAL | VERDICT
+  ---------------------------------------------------------------------------------------------
+  12-02-2026 |  151.72 |  -3.16% | 0.57 | $  17,478,743 | $   9,286,834 | BULLISH
+  12-03-2026 |  150.57 |  -0.76% | 0.57 | $   4,909,202 | $  43,781,509 | STRONGLY BEARISH
+  12-04-2026 |  138.81 |  -7.81% | 0.58 | $           0 | $  20,556,572 | STRONGLY BEARISH
+  12-08-2026 |  129.86 |  -0.77% | 0.68 | $     307,534 | $  75,694,470 | STRONGLY BEARISH
+  12-09-2026 |  132.82 |  +2.28% | 0.70 | $  55,523,372 | $      72,732 | STRONGLY BULLISH
+==================================================================================================
