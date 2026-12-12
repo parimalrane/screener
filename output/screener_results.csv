@@ -1,6 +1,9 @@
 marketdate,screener_name,stock
 20261211,Bullish_daily,BFNH
+<<<<<<< HEAD
 20261211,Bullish_daily,IEHC
+=======
+>>>>>>> 665912b929e4eb844bee3b9fd141cd59b30bafec
 20261211,Bullish_daily,OPHC
 20261211,Bullish_catalyst,AIIO
 20261211,Bullish_catalyst,ALMS
