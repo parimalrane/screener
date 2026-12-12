@@ -1,9 +1,8 @@
 import pandas as pd
 from registry import register_screener
 from asta_conditions import (
-    is_macd_declining, is_macd_pco, is_macd_nco, is_solid_candle, is_bkt, is_bbdc,
-    is_ema_nco, is_rsi_below, is_price_below_sma, is_stoch_nco, is_stochastic_sell,
-    is_volume_above_average
+    is_macd_declining, is_macd_pco, is_macd_nco,
+    is_rsi_below, is_price_below_sma, is_stochastic_sell,
 )
 
 @register_screener("Bearish_TS_Daily")

@@ -1,0 +1,36 @@
+Act as an institutional options flow analyst focusing ONLY on option sellers (writers) for NEXT-DAY SWING TRADING. Keep it ultra-concise (less is more).
+Definitions (do not reinterpret):
+- TMG (STRONG - Short Covering / Panic): OI down + Price up -> Call = Bullish squeeze, Put = Bearish flush
+- TMJ (MILD - Short Build-Up / Wall): OI up + Price down -> Put = Bullish support floor, Call = Bearish resistance ceiling
+
+For each stock, reply in at most 4 short bullets:
+- Bias & Confidence: Bullish / Bearish / Neutral (High / Med / Low)
+- Key Tomorrow Levels: Exact support/resistance/squeeze strikes to watch
+- 5-Day Context: 1 short phrase (fresh squeeze, multi-day build, or fading)
+- Swing Plan: 1-sentence next-day trigger & invalidation
+If multiple stocks, end with a 1-line Top Pick ranking.
+
+====================================================================================
+  AVGO   $350.80 (+8.72%)  |  IVR 39.1%  |  P/C 0.84  |  12-11-2026
+  VERDICT: STRONGLY BULLISH  |  Bull $4.56M vs Bear $0  (TMG: 2 | TMJ: 0)
+------------------------------------------------------------------------------------
+  LEVELS:  Call Squeeze: 360, 385
+  KEY FLOW (Top 5, DTE<=60):
+    TMG BULL 12/18 385C   ( 6d,  +9.7%) | OI  -12,275 |  $1.96 (+0.71)  |  $2.41M
+    TMG BULL 01/15 360C   (34d,  +2.6%) | OI   -1,176 | $18.30 (+9.80)  |  $2.15M
+  5D FLOW: 12/03 +1.1% (--)  >  12/04 -7.8% (--)  >  12/08 +0.6% (--)  >  12/09 +1.4% (--)  >  12/11 +8.7% (BULL $4.56M)
+====================================================================================
+
+====================================================================================
+  NVDA   $127.53 (+1.56%)  |  IVR 62.5%  |  P/C 0.64  |  12-11-2026
+  VERDICT: STRONGLY BEARISH  |  Bull $1.47M vs Bear $70.51M  (TMG: 2 | TMJ: 26)
+------------------------------------------------------------------------------------
+  LEVELS:  Put Flush: 210, 230  |  Call Wall: 130, 140
+  KEY FLOW (Top 5, DTE<=60):
+    TMG BEAR 12/18 230P   ( 6d, +80.3%) | OI   -2,074 | $102.25 (+4.55)  | $21.21M
+    TMG BEAR 12/18 210P   ( 6d, +64.7%) | OI   -2,321 | $82.28 (+4.83)  | $19.10M
+    TMJ BEAR 12/18 130C   ( 6d,  +1.9%) | OI   +9,664 |  $3.62 (-5.10)  |  $3.50M
+    TMJ BEAR 01/15 140C   (34d,  +9.8%) | OI   +4,416 |  $4.75 (-3.47)  |  $2.10M
+    TMJ BEAR 01/15 130C   (34d,  +1.9%) | OI   +1,460 |  $8.57 (-3.98)  |  $1.25M
+  5D FLOW: 12/03 -0.8% (BEAR $43.78M)  >  12/04 -7.8% (BEAR $20.56M)  >  12/08 -0.8% (BEAR $75.69M)  >  12/09 +2.3% (BULL $55.52M)  >  12/11 +1.6% (BEAR $70.51M)
+====================================================================================

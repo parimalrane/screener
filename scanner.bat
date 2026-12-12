@@ -1,5 +1,5 @@
 @echo off
 title ASTA Algorithmic Screener
-python main.py
+python scanner.py
 echo.
 pause

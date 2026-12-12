@@ -239,20 +239,6 @@ def run_scan():
     tickers = list(tickers_dict.keys())
     total = len(tickers)
     
-    active_screens = [name for name in SCREENER_REGISTRY.keys() if getattr(config, "STRATEGIES", {}).get(name, True)]
-    
-    names_map = {
-        "Bullish_TS_Daily": "Bullish_daily", "Bullish_TS_Hourly": "Bullish_hourly",
-        "Bearish_TS_Daily": "Bearish_daily", "Bearish_TS_Hourly": "Bearish_hourly",
-        "Bullish_Daily_2": "Bullish_daily_2", "Bearish_Daily_2": "Bearish_daily_2",
-        "Bullish_FUT": "Bullish_ready", "Bearish_FUT": "Bearish_ready",
-        "Bullish_4os": "Bullish_4os", "Bearish_4os": "Bearish_4os",
-        "Bullish_Catalyst": "Bullish_catalyst",
-        "Bullish_Hook": "Bullish_hook", "Bearish_Hook": "Bearish_hook"
-    }
-    short_screens = [names_map.get(name, name) for name in active_screens]
-    # Print removed per user request
-    
     # Determine latest market trading session date via SPY
     latest_market_date = None
     needs_update = True
@@ -312,20 +298,8 @@ def run_scan():
 
     names_map = {
         "Bullish_TS_Daily": "Bullish_daily",
-        "Bullish_TS_Hourly": "Bullish_hourly",
-        "Bullish_Daily_2": "Bullish_daily_2",
-        "Bearish_Daily_2": "Bearish_daily_2",
         "Bearish_TS_Daily": "Bearish_daily",
-        "Bearish_TS_Hourly": "Bearish_hourly",
-        "Bullish_FUT": "Bullish_ready",
-        "Bearish_FUT": "Bearish_ready",
-        "Bullish_4os": "Bullish_4os",
-        "Bearish_4os": "Bearish_4os",
         "Bullish_Catalyst": "Bullish_catalyst",
-        "Bullish_Hook": "Bullish_hook",
-        "Bearish_Hook": "Bearish_hook",
-        "Bullish_Pullback": "Bullish_pullback",
-        "Bearish_Pullback": "Bearish_pullback"
     }
 
     df_new = pd.DataFrame(all_matches) if all_matches else pd.DataFrame()
@@ -338,15 +312,8 @@ def run_scan():
         def get_strategy_rank(val):
             if pd.isna(val): return 99
             s = str(val).upper()
-            if "READY" in s: return 0  
-            if "HOOK" in s: return 1
-            if "PULLBACK" in s: return 2
-            # Exact ranking enforced below
-            if "DAILY_2" in s: return 4
-            if "DAILY" in s: return 3
-            if "HOURLY" in s: return 5
-            if "4OS" in s: return 6
-            if "CATALYST" in s: return 7
+            if "DAILY" in s: return 1
+            if "CATALYST" in s: return 2
             return 99
             
         df_new["is_bull"] = df_new["screener_name"].str.startswith("Bullish")

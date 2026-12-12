@@ -1,6 +1,5 @@
 import pandas as pd
 from registry import register_screener
-from asta_conditions import is_bbdnc, is_rsi_above, is_macd_up, is_solid_candle
 
 @register_screener("Bullish_Catalyst")
 def check(df_daily: pd.DataFrame, df_weekly: pd.DataFrame, df_monthly: pd.DataFrame):

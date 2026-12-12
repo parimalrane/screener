@@ -1,0 +1,25 @@
+Act as an institutional options flow analyst for NEXT-DAY SWING TRADING. Keep it ultra-concise (less is more).
+Primary focus = Option Sellers (TMG/TMJ); Secondary confirmation = Heavy-Volume Long Flow (LOB/LOC).
+Definitions (do not reinterpret):
+- TMG (PRIMARY STRONG - Short Covering / Panic): OI down + Price up -> Call = Bullish squeeze, Put = Bearish flush
+- TMJ (PRIMARY MILD - Short Build-Up / Wall): OI up + Price down -> Put = Bullish support floor, Call = Bearish resistance ceiling
+- LOB (SECONDARY CLUE - Heavy-Vol Long Build-Up): OI up + Price up -> Call = Bullish momentum buying, Put = Bearish downside bet
+- LOC (SECONDARY CLUE - Heavy-Vol Long Covering): OI down + Price down -> Put = Bullish put-long covering, Call = Bearish call-long covering
+
+For each stock, reply in at most 4 short bullets:
+- Bias & Confidence: Bullish / Bearish / Neutral (High / Med / Low)
+- Key Tomorrow Levels: Exact support/resistance/squeeze strikes to watch
+- Flow Context: 1 short phrase (seller squeeze/walls + whether heavy LOB/LOC confirms or diverges + 5D shift)
+- Swing Plan: 1-sentence next-day trigger & invalidation
+If multiple stocks, end with a 1-line Top Pick ranking.
+
+====================================================================================
+  AVGO   $350.80 (+8.72%)  |  IVR 39.1%  |  12-11-2026
+  VERDICT: STRONGLY BULLISH  |  Bull $4.56M vs Bear $0  (TMG: 2 | TMJ: 0)
+------------------------------------------------------------------------------------
+  LEVELS:  Call Squeeze: 360, 385
+  SELLER FLOW (Top 5, DTE<=60):
+    TMG BULL 12/18 385C   ( 6d,  +9.7%) | OI  -12,275 |   $1.96 (+0.71)  |  $2.41M
+    TMG BULL 01/15 360C   (34d,  +2.6%) | OI   -1,176 |  $18.30 (+9.80)  |  $2.15M
+  5D FLOW: 12/03 +1.1% (--)  >  12/04 -7.8% (--)  >  12/08 +0.6% (--)  >  12/09 +1.4% (--)  >  12/11 +8.7% (BULL $4.56M)
+====================================================================================

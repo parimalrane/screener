@@ -8,17 +8,23 @@ import data_loader
 
 HEAVY_NOTIONAL = 500_000
 HEAVY_OI_CHG = 2_000
+HEAVY_LONG_VOL = 2_500
+HEAVY_LONG_NOTIONAL = 250_000
 
-CLAUDE_PROMPT = """Act as an institutional options flow analyst focusing ONLY on option sellers (writers). Analyze the report(s) below using my exact definitions (do not reinterpret them):
-- TMG = Short Covering / Panic Buying (STRONG signal): OI down + Price up -> Call = Bullish (call sellers panicking/covering), Put = Bearish (put sellers panicking/covering)
-- TMJ = Short Build-Up / Selling Premium (MILD signal / wall): OI up + Price down -> Put = Bullish support floor (put sellers collecting premium), Call = Bearish resistance ceiling (call sellers collecting premium)
+CLAUDE_PROMPT = """Act as an institutional options flow analyst for NEXT-DAY SWING TRADING. Keep it ultra-concise (less is more).
+Primary focus = Option Sellers (TMG/TMJ); Secondary confirmation = Heavy-Volume Long Flow (LOB/LOC).
+Definitions (do not reinterpret):
+- TMG (PRIMARY STRONG - Short Covering / Panic): OI down + Price up -> Call = Bullish squeeze, Put = Bearish flush
+- TMJ (PRIMARY MILD - Short Build-Up / Wall): OI up + Price down -> Put = Bullish support floor, Call = Bearish resistance ceiling
+- LOB (SECONDARY CLUE - Heavy-Vol Long Build-Up): OI up + Price up -> Call = Bullish momentum buying, Put = Bearish downside bet
+- LOC (SECONDARY CLUE - Heavy-Vol Long Covering): OI down + Price down -> Put = Bullish put-long covering, Call = Bearish call-long covering
 
-For each stock, give me a concise, bulleted brief:
-1. Seller Positioning & Bias (Bullish / Bearish / Neutral) + Confidence (High / Medium / Low)
-2. Where Sellers Are Panicking (TMG) vs. Building Walls to Collect Premium (TMJ) -- key strike levels
-3. 5-Day Shift (are sellers defending levels or getting squeezed out vs prior days?)
-4. Actionable Takeaway (1-2 sentences)
-If multiple stocks are included, end with a quick ranking of the best setups.
+For each stock, reply in at most 4 short bullets:
+- Bias & Confidence: Bullish / Bearish / Neutral (High / Med / Low)
+- Key Tomorrow Levels: Exact support/resistance/squeeze strikes to watch
+- Flow Context: 1 short phrase (seller squeeze/walls + whether heavy LOB/LOC confirms or diverges + 5D shift)
+- Swing Plan: 1-sentence next-day trigger & invalidation
+If multiple stocks, end with a 1-line Top Pick ranking.
 """
 
 
@@ -158,9 +164,9 @@ def analyze_date(symbol, date_obj, date_str):
 
     for source_rows in (decoi_rows, incoi_rows):
         for r in source_rows:
-            opt_type = r.get("Type", "").strip()
-            strike = r.get("Strike", "").strip()
-            exp = r.get("Exp Date", "").strip()
+            opt_type = (r.get("Type") or "").strip()
+            strike = (r.get("Strike") or "").strip()
+            exp = (r.get("Exp Date") or "").strip()
             if not opt_type or not strike or not exp:
                 continue
 
@@ -283,168 +289,174 @@ def compute_verdict(entries):
     }
 
 
+def fmt_usd(val):
+    if val >= 1_000_000:
+        return f"${val / 1_000_000:.2f}M"
+    if val >= 1_000:
+        return f"${val / 1_000:.0f}K"
+    return f"${int(val)}"
+
+
+def fmt_strike(strike_str):
+    try:
+        v = float(str(strike_str).replace("$", "").replace(",", ""))
+        return f"{int(v)}" if v.is_integer() else f"{v:g}"
+    except Exception:
+        return str(strike_str)
+
+
+def fmt_dist(strike_str, underlying):
+    if underlying == underlying and underlying > 0:
+        try:
+            s = float(str(strike_str).replace("$", "").replace(",", ""))
+            pct = ((s - underlying) / underlying) * 100.0
+            return f"{pct:+.1f}%"
+        except Exception:
+            pass
+    return ""
+
+
 def format_report(symbol, current, history):
     lines = []
     date_str = current["date_str"]
     active = current["active"]
     entries = current["entries"]
-    unusual = current["unusual"]
+    underlying = current["underlying"]
 
-    lines.append("=" * 98)
-    lines.append(f"  {symbol} OPTIONS REVIEW  |  {date_str}")
-    lines.append("=" * 98)
+    lines.append("=" * 84)
 
+    # Compact 1-line quote header
     if active:
-        name = active.get("Name", "")
-        latest = active.get("Latest", "")
-        chg = active.get("Change", "")
-        pct = active.get("%Change", "")
-        opt_vol = active.get("Options Vol", "")
-        pct_call = active.get("% Call", "")
-        pct_put = active.get("% Put", "")
-        pc_vol = active.get("P/C Vol", "")
-        ivr = active.get("IV Rank", "")
+        latest_num = data_loader.to_num(active.get("Latest"))
+        px_str = f"${latest_num:.2f}" if latest_num == latest_num else f"${active.get('Latest', '')}"
+        pct = active.get("%Change", "").strip()
+        ivr = active.get("IV Rank", "").strip()
         try:
-            pc_vol_f = f"{float(pc_vol):.2f}"
+            ivr_f = f"{float(ivr.replace('%', '')):.1f}%"
         except Exception:
-            pc_vol_f = pc_vol
-        try:
-            opt_vol_f = f"{int(float(opt_vol)):,}"
-        except Exception:
-            opt_vol_f = opt_vol
-
-        lines.append(
-            f"  {name} | ${latest} ({chg}, {pct}) | Vol: {opt_vol_f} | C/P: {pct_call}/{pct_put} (P/C {pc_vol_f}) | IVR: {ivr}"
-        )
-    elif current["underlying"] == current["underlying"]:
-        lines.append(f"  {symbol} | Underlying~: ${current['underlying']:.2f}")
+            ivr_f = ivr
+        lines.append(f"  {symbol:<6} {px_str} ({pct})  |  IVR {ivr_f}  |  {date_str}")
+    elif underlying == underlying:
+        lines.append(f"  {symbol:<6} ~${underlying:.2f}  |  {date_str}")
     else:
-        lines.append(f"  {symbol} | No quote in {date_str} files.")
+        lines.append(f"  {symbol:<6} No quote  |  {date_str}")
 
-    # 1. VERDICT & SELLER SUMMARY (TMG & TMJ only)
+    # Verdict line (TMG & TMJ only)
     seller_flow = [e for e in entries if e["sig"] in ("TMG", "TMJ")]
     v = compute_verdict(seller_flow)
+    tmg_cnt = sum(1 for e in seller_flow if e["sig"] == "TMG")
+    tmj_cnt = sum(1 for e in seller_flow if e["sig"] == "TMJ")
     lines.append(
-        f"\n[1] VERDICT: {v['verdict']}   |   "
-        f"BULL: ${int(v['bull_notional']):,} ({int(v['bull_oi']):,} OI)   |   "
-        f"BEAR: ${int(v['bear_notional']):,} ({int(v['bear_oi']):,} OI)"
+        f"  VERDICT: {v['verdict']}  |  "
+        f"Bull {fmt_usd(v['bull_notional'])} vs Bear {fmt_usd(v['bear_notional'])}  "
+        f"(TMG: {tmg_cnt} | TMJ: {tmj_cnt})"
     )
+    lines.append("-" * 84)
 
-    quads = [
-        ("TMG", "Short Covering / Panic"),
-        ("TMJ", "Short Build-Up / Wall "),
-    ]
-    for code, desc in quads:
-        bull_q = [e for e in seller_flow if e["sig"] == code and e["bias"] == "BULLISH"]
-        bear_q = [e for e in seller_flow if e["sig"] == code and e["bias"] == "BEARISH"]
-        if not bull_q and not bear_q:
-            continue
-        b_not = sum(e["notional"] for e in bull_q)
-        s_not = sum(e["notional"] for e in bear_q)
-        b_oi = sum(e["oi_chg"] for e in bull_q)
-        s_oi = sum(e["oi_chg"] for e in bear_q)
-        lines.append(
-            f"    {code} ({desc}):  "
-            f"BULL {len(bull_q):>2}x (${int(b_not):>10,}, OI {int(b_oi):>+8,})  |  "
-            f"BEAR {len(bear_q):>2}x (${int(s_not):>10,}, OI {int(s_oi):>+8,})"
-        )
-
-    # 2. TOP SELLER SIGNALS (TMG & TMJ only, DTE<=90, within 20% moneyness or >=$2M mega block; top 5 per signal)
-    def is_relevant(e):
-        if e["dte"] > 90:
+    # Filter to high-conviction swing signals (DTE<=60, within 15% of spot or >=$2M block)
+    def is_swing_relevant(e):
+        if e["dte"] > 60:
             return False
         m_pct = 0.0
         try:
             m_pct = float(e["moneyness"].split()[-1].replace("%", ""))
         except Exception:
             pass
-        return (m_pct <= 20.0) or (e["notional"] >= 2_000_000)
+        return (m_pct <= 15.0) or (e["notional"] >= 2_000_000)
 
-    filtered = [e for e in seller_flow if is_relevant(e)]
-    top_entries = []
-    for sig_code in ("TMG", "TMJ"):
-        bucket = sorted(
-            [e for e in filtered if e["sig"] == sig_code],
-            key=lambda x: -x["notional"],
-        )[:5]
-        top_entries.extend(bucket)
+    filtered = [e for e in seller_flow if is_swing_relevant(e)]
+    if not filtered and seller_flow:
+        filtered = [e for e in seller_flow if e["dte"] <= 90] or seller_flow
 
-    lines.append(f"\n[2] TOP SELLER SIGNALS - TMG & TMJ (Showing {len(top_entries)} of {len(seller_flow)}; DTE<=90)")
-    if not top_entries:
-        lines.append("    No high-conviction near-term signals found.")
-    else:
-        hdr = (
-            f"  {'SIG':<3} | {'BIAS':<7} | {'EXP':<10} | {'DTE':>3} | {'TYPE':<4} | {'STRIKE':>7} | "
-            f"{'MONEY':>9} | {'OI CHG':>8} | {'MID':>6} | {'CHG':>6} | {'NOTIONAL':>11}"
-        )
-        lines.append(hdr)
-        lines.append("  " + "-" * (len(hdr) - 2))
+    top_entries = sorted(filtered, key=lambda x: -x["notional"])[:5]
+
+    # Key next-day levels distilled from top seller signals
+    def sorted_strikes(items):
+        vals = sorted(set(items), key=lambda s: float(str(s).replace("$", "").replace(",", "")))
+        return ", ".join(fmt_strike(s) for s in vals)
+
+    level_parts = []
+    call_sq = [e["strike"] for e in top_entries if e["sig"] == "TMG" and e["type"].lower() == "call"]
+    put_sq = [e["strike"] for e in top_entries if e["sig"] == "TMG" and e["type"].lower() == "put"]
+    put_wall = [e["strike"] for e in top_entries if e["sig"] == "TMJ" and e["type"].lower() == "put"]
+    call_wall = [e["strike"] for e in top_entries if e["sig"] == "TMJ" and e["type"].lower() == "call"]
+
+    if call_sq:
+        level_parts.append(f"Call Squeeze: {sorted_strikes(call_sq)}")
+    if put_sq:
+        level_parts.append(f"Put Flush: {sorted_strikes(put_sq)}")
+    if put_wall:
+        level_parts.append(f"Put Floor: {sorted_strikes(put_wall)}")
+    if call_wall:
+        level_parts.append(f"Call Wall: {sorted_strikes(call_wall)}")
+
+    lines.append(f"  LEVELS:  {'  |  '.join(level_parts) if level_parts else 'No confirmed seller levels'}")
+
+    # Compact Top 5 Seller Signals table
+    if top_entries:
+        lines.append("  SELLER FLOW (Top 5, DTE<=60):")
         for e in top_entries:
-            p_str = f"{e['price']:.2f}" if e["price"] == e["price"] else "N/A"
-            pd_str = f"{e['price_diff']:+.2f}" if e["price_diff"] == e["price_diff"] else "N/A"
-            not_str = f"${int(e['notional']):,}"
+            exp_short = e["exp"][5:].replace("-", "/") if len(e["exp"]) >= 10 else e["exp"]
+            opt_c = "C" if e["type"].lower() == "call" else "P"
+            contract = f"{exp_short} {fmt_strike(e['strike'])}{opt_c}"
+            dist = fmt_dist(e["strike"], underlying)
+            bias_short = "BULL" if e["bias"] == "BULLISH" else ("BEAR" if e["bias"] == "BEARISH" else "NEUT")
+            p_str = f"${e['price']:.2f}" if e["price"] == e["price"] else "N/A"
+            pd_str = f"({e['price_diff']:+.2f})" if e["price_diff"] == e["price_diff"] else ""
             lines.append(
-                f"  {e['sig']:<3} | {e['bias']:<7} | {e['exp']:<10} | {e['dte']:>3} | {e['type']:<4} | {e['strike']:>7} | "
-                f"{e['moneyness']:>9} | {int(e['oi_chg']):>+8,} | {p_str:>6} | {pd_str:>6} | {not_str:>11}"
+                f"    {e['sig']} {bias_short:<4} {contract:<12} ({e['dte']:>2}d, {dist:>6}) | "
+                f"OI {int(e['oi_chg']):>+8,} | {p_str:>7} {pd_str:<8} | {fmt_usd(e['notional']):>7}"
             )
 
-    # 3. TOP 5 NEAR-TERM UNUSUAL ACTIVITY (DTE <= 45)
-    near_unusual = []
-    for r in unusual:
-        d = data_loader.to_num(r.get("DTE"))
-        if d != d or d <= 45:
-            near_unusual.append(r)
-    u_sorted = sorted(
-        near_unusual,
-        key=lambda r: data_loader.to_num(r.get("Volume")) if data_loader.to_num(r.get("Volume")) == data_loader.to_num(r.get("Volume")) else 0,
-        reverse=True,
-    )[:5]
+    # Secondary Clue: Heavy-Volume Long Build-Up (LOB) & Long Covering/Unwind (LOC)
+    long_clues = []
+    for e in entries:
+        if e["sig"] not in ("LOB", "LOC"):
+            continue
+        if not is_swing_relevant(e):
+            continue
+        vol = e["volume"] if e["volume"] == e["volume"] else 0.0
+        if vol >= HEAVY_LONG_VOL and (e["notional"] >= HEAVY_LONG_NOTIONAL or vol >= 5_000 and e["notional"] >= 100_000):
+            long_clues.append(e)
 
-    if u_sorted:
-        lines.append(f"\n[3] TOP 5 NEAR-TERM UNUSUAL VOLUME (DTE<=45)")
-        uhdr = f"  {'EXP':<10} | {'DTE':>3} | {'TYPE':<4} | {'STRIKE':>7} | {'MONEY':>9} | {'VOLUME':>8} | {'VOL/OI':>6} | {'MID':>6}"
-        lines.append(uhdr)
-        lines.append("  " + "-" * (len(uhdr) - 2))
-        for r in u_sorted:
-            opt_type = r.get("Type", "")
-            strike = r.get("Strike", "")
-            exp = r.get("Exp Date", "")
-            dte = r.get("DTE", "")
-            vol = data_loader.to_num(r.get("Volume"))
-            voi_num = data_loader.to_num(r.get("Vol/OI"))
-            voi = f"{voi_num:.2f}" if voi_num == voi_num else r.get("Vol/OI", "")
-            mid = get_contract_price(r)
-            mon = format_moneyness(opt_type, strike, current["underlying"], r.get("Moneyness", ""))
+    long_clues = sorted(long_clues, key=lambda x: -(x["volume"] if x["volume"] == x["volume"] else 0.0))[:3]
+    if long_clues:
+        lines.append("  LONG CLUES (Heavy Vol LOB/LOC, Top 3):")
+        for e in long_clues:
+            exp_short = e["exp"][5:].replace("-", "/") if len(e["exp"]) >= 10 else e["exp"]
+            opt_c = "C" if e["type"].lower() == "call" else "P"
+            contract = f"{exp_short} {fmt_strike(e['strike'])}{opt_c}"
+            dist = fmt_dist(e["strike"], underlying)
+            bias_short = "BULL" if e["bias"] == "BULLISH" else ("BEAR" if e["bias"] == "BEARISH" else "NEUT")
+            vol_i = int(e["volume"]) if e["volume"] == e["volume"] else 0
             lines.append(
-                f"  {exp:<10} | {dte:>3} | {opt_type:<4} | {strike:>7} | {mon:>9} | "
-                f"{int(vol) if vol==vol else 0:>8,} | {voi:>6} | {mid if mid==mid else 0:>6.2f}"
+                f"    {e['sig']} {bias_short:<4} {contract:<12} ({e['dte']:>2}d, {dist:>6}) | "
+                f"Vol {vol_i:>7,} | OI {int(e['oi_chg']):>+7,} | {fmt_usd(e['notional']):>7}"
             )
 
-    # 4. MULTI-DAY TREND
+    # Compact 1-line multi-day flow pulse
     if len(history) > 1:
-        lines.append(f"\n[4] {len(history)}-DAY FLOW TREND")
-        hhdr = (
-            f"  {'DATE':<10} | {'PRICE':>7} | {'%CHG':>7} | {'P/C':>4} | "
-            f"{'BULL NOTIONAL':>13} | {'BEAR NOTIONAL':>13} | {'VERDICT'}"
-        )
-        lines.append(hhdr)
-        lines.append("  " + "-" * (len(hhdr) + 12))
+        pulse = []
         for h in history:
             hv = compute_verdict([e for e in h["entries"] if e["sig"] in ("TMG", "TMJ")])
-            px = h["active"].get("Latest", "") if h["active"] else (f"{h['underlying']:.2f}" if h["underlying"] == h["underlying"] else "N/A")
-            pct = h["active"].get("%Change", "") if h["active"] else ""
-            pc = ""
-            if h["active"] and h["active"].get("P/C Vol"):
-                try:
-                    pc = f"{float(h['active']['P/C Vol']):.2f}"
-                except Exception:
-                    pc = h["active"]["P/C Vol"]
-            lines.append(
-                f"  {h['date_str']:<10} | {px:>7} | {pct:>7} | {pc:>4} | "
-                f"${int(hv['bull_notional']):>12,} | ${int(hv['bear_notional']):>12,} | {hv['verdict']}"
-            )
+            d_short = h["date_str"][:5].replace("-", "/")
+            pct_raw = h["active"].get("%Change", "").strip() if h["active"] else ""
+            try:
+                pct_s = f"{float(pct_raw.replace('%', '')):+.1f}%"
+            except Exception:
+                pct_s = pct_raw
+            if hv["verdict"] == "NO CONFIRMED SIGNAL":
+                tag = "--"
+            elif "BULLISH" in hv["verdict"]:
+                tag = f"BULL {fmt_usd(hv['bull_notional'])}"
+            elif "BEARISH" in hv["verdict"]:
+                tag = f"BEAR {fmt_usd(hv['bear_notional'])}"
+            else:
+                tag = "MIXED"
+            pulse.append(f"{d_short} {pct_s} ({tag})".replace("  ", " "))
+        lines.append("  5D FLOW: " + "  >  ".join(pulse))
 
-    lines.append("=" * 98)
+    lines.append("=" * 84)
     return "\n".join(lines)
 
 
@@ -478,7 +490,7 @@ def main():
             symbols.append(u)
 
     if not symbols:
-        print("[ERROR] No stock tickers provided. Example: review.bat ANT,AMZN,NVDA")
+        print("[ERROR] No stock tickers provided. Example: oi.bat ANT,AMZN,NVDA")
         return
 
     avail = get_available_dates()

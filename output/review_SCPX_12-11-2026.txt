@@ -1,0 +1,30 @@
+Act as an institutional options flow analyst focusing ONLY on option sellers (writers). Analyze the report(s) below using my exact definitions (do not reinterpret them):
+- TMG = Short Covering / Panic Buying (STRONG signal): OI down + Price up -> Call = Bullish (call sellers panicking/covering), Put = Bearish (put sellers panicking/covering)
+- TMJ = Short Build-Up / Selling Premium (MILD signal / wall): OI up + Price down -> Put = Bullish support floor (put sellers collecting premium), Call = Bearish resistance ceiling (call sellers collecting premium)
+
+For each stock, give me a concise, bulleted brief:
+1. Seller Positioning & Bias (Bullish / Bearish / Neutral) + Confidence (High / Medium / Low)
+2. Where Sellers Are Panicking (TMG) vs. Building Walls to Collect Premium (TMJ) -- key strike levels
+3. 5-Day Shift (are sellers defending levels or getting squeezed out vs prior days?)
+4. Actionable Takeaway (1-2 sentences)
+If multiple stocks are included, end with a quick ranking of the best setups.
+
+==================================================================================================
+  SCPX OPTIONS REVIEW  |  12-11-2026
+==================================================================================================
+  SCPX | No quote in 12-11-2026 files.
+
+[1] VERDICT: NO CONFIRMED SIGNAL   |   BULL: $0 (0 OI)   |   BEAR: $0 (0 OI)
+
+[2] TOP SELLER SIGNALS - TMG & TMJ (Showing 0 of 0; DTE<=90)
+    No high-conviction near-term signals found.
+
+[4] 5-DAY FLOW TREND
+  DATE       |   PRICE |    %CHG |  P/C | BULL NOTIONAL | BEAR NOTIONAL | VERDICT
+  ---------------------------------------------------------------------------------------------
+  12-03-2026 |     N/A |         |      | $           0 | $           0 | NO CONFIRMED SIGNAL
+  12-04-2026 |     N/A |         |      | $           0 | $           0 | NO CONFIRMED SIGNAL
+  12-08-2026 |     N/A |         |      | $           0 | $           0 | NO CONFIRMED SIGNAL
+  12-09-2026 |     N/A |         |      | $           0 | $           0 | NO CONFIRMED SIGNAL
+  12-11-2026 |     N/A |         |      | $           0 | $           0 | NO CONFIRMED SIGNAL
+==================================================================================================

@@ -1,0 +1,28 @@
+Act as an institutional options flow analyst for NEXT-DAY SWING TRADING. Keep it ultra-concise (less is more).
+Primary focus = Option Sellers (TMG/TMJ); Secondary confirmation = Heavy-Volume Long Flow (LOB/LOC).
+Definitions (do not reinterpret):
+- TMG (PRIMARY STRONG - Short Covering / Panic): OI down + Price up -> Call = Bullish squeeze, Put = Bearish flush
+- TMJ (PRIMARY MILD - Short Build-Up / Wall): OI up + Price down -> Put = Bullish support floor, Call = Bearish resistance ceiling
+- LOB (SECONDARY CLUE - Heavy-Vol Long Build-Up): OI up + Price up -> Call = Bullish momentum buying, Put = Bearish downside bet
+- LOC (SECONDARY CLUE - Heavy-Vol Long Covering): OI down + Price down -> Put = Bullish put-long covering, Call = Bearish call-long covering
+
+For each stock, reply in at most 4 short bullets:
+- Bias & Confidence: Bullish / Bearish / Neutral (High / Med / Low)
+- Key Tomorrow Levels: Exact support/resistance/squeeze strikes to watch
+- Flow Context: 1 short phrase (seller squeeze/walls + whether heavy LOB/LOC confirms or diverges + 5D shift)
+- Swing Plan: 1-sentence next-day trigger & invalidation
+If multiple stocks, end with a 1-line Top Pick ranking.
+
+====================================================================================
+  SPCX   $144.76 (+3.98%)  |  IVR 10.4%  |  P/C 0.91  |  12-11-2026
+  VERDICT: STRONGLY BULLISH  |  Bull $674K vs Bear $0  (TMG: 1 | TMJ: 2)
+------------------------------------------------------------------------------------
+  LEVELS:  Call Squeeze: 155  |  Put Floor: 130
+  SELLER FLOW (Top 5, DTE<=60):
+    TMG BULL 01/15 155C   (34d,  +7.1%) | OI   -1,049 |   $5.28 (+1.63)  |   $553K
+    TMJ BULL 12/18 130P   ( 6d, -10.2%) | OI   +1,046 |   $0.79 (-1.75)  |    $83K
+  LONG CLUES (Heavy Vol LOB/LOC, Top 3):
+    LOB BULL 12/18 155C   ( 6d,  +7.1%) | Vol  21,176 | OI  +2,369 |   $262K
+    LOB BULL 12/18 150C   ( 6d,  +3.6%) | Vol  19,766 | OI +22,093 |  $5.34M
+  5D FLOW: 12/03 -0.8% (BEAR $30.44M)  >  12/04 -4.8% (BEAR $71K)  >  12/08 +5.4% (MIXED)  >  12/09 +2.1% (BULL $16.56M)  >  12/11 +4.0% (BULL $674K)
+====================================================================================
